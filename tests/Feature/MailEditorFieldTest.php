@@ -16,6 +16,7 @@ use Filament\Support\Assets\Css;
 use Filament\Support\Components\Attributes\ExposedLivewireMethod;
 use Filament\Support\SupportServiceProvider;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Js;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
@@ -160,7 +161,7 @@ class MailEditorFieldTest extends TestCase
             ->direction(fn (): string => 'rtl')
             ->locale('ar'));
 
-        $this->assertStringContainsString('strings: JSON.parse(\'{\\u0022undo\\u0022:\\u0022Rückgängig\\u0022}\')', $html);
+        $this->assertStringContainsString('strings: '.Js::from(['undo' => 'Rückgängig'])->toHtml(), $html);
         $this->assertStringNotContainsString('not_a_key', $html);
         $this->assertStringContainsString("dir: 'rtl'", $html);
         $this->assertStringContainsString("lang: 'ar'", $html);
