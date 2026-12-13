@@ -4,6 +4,8 @@
 name: tests
 
 on:
+  push:
+    branches: ['ci/pr-21-integration']
   workflow_dispatch:
 
 permissions:
