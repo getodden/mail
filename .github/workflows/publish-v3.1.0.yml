@@ -1,0 +1,56 @@
+name: Publish v3.1.0
+
+on:
+  push:
+    branches: ['release/publish-v3.1.0']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TARGET: 'e61d55e8eb8d308b938502ad7d9082a6fae35d25'
+        run: |
+          set -euo pipefail
+          test "$GH_REPO" = "getodden/mail"
+          test "$(gh api "repos/$GH_REPO/branches/main" --jq .commit.sha)" = "$RELEASE_TARGET"
+          if gh api "repos/$GH_REPO/git/ref/tags/v3.1.0" --silent; then
+            echo "v3.1.0 already exists; refusing to overwrite"
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
+          Odden Mail v3.1.0 adds editor internationalization, right-to-left email support and a schema extension point, with targeted rendering and accessibility fixes.
+          
+          ### Added
+          
+          - Configure editor translations, locale and direction through MailEditor.
+          - Customize the editor schema through getEditorSchema() without copying the package view.
+          - RTL support for the header and supported multi-column layouts; configurable View in browser label.
+          - Optional dark-mode outer background and paired foreground/background overrides for simple, unstyled body text. Other blocks preserve their colors.
+          
+          ### Fixed
+          
+          - Direction normalization and configured theme precedence, including individual slots and reversed two-column layouts.
+          - Improved editor muted-text contrast.
+          - Scoped dark-mode colors and direct-layout color sanitization.
+          
+          ### Upgrade
+          
+          Run `composer require getodden/mail:^3.1`. Republish editor assets with `php artisan vendor:publish --tag=mail-builder-assets --force` or `php artisan filament:assets` for Filament. If you have a published custom MailEditor view, review the updated package view. Stored document structure is unchanged.
+          
+          ### Verification
+          
+          All 14 automated integration jobs passed across PHP 8.3–8.5 and Laravel 12–13, including lowest/highest dependencies, Pest, PHPStan, Pint, Node tests and bundle verification. CodeQL passed. Real email-client rendering may vary; test the clients your application supports.
+          
+          Thank you to @gek1980 for the contribution in #19, integrated with maintainer corrections in #21.
+          
+          **Full changelog:** https://github.com/getodden/mail/compare/v3.0.0...v3.1.0
+          NOTES
+          gh release create v3.1.0 --repo "$GH_REPO" --target "$RELEASE_TARGET" --title "Odden Mail v3.1.0" --notes-file "$RUNNER_TEMP/release-notes.md" --latest
