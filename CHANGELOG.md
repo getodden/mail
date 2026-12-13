@@ -10,7 +10,7 @@ All notable changes to `getodden/mail` are recorded here. The format follows [Ke
 - `MailEditor::getEditorSchema()` supplies the block schema to the field view. It returns `SlotSchemaRegistry::toArray()` by default, and a subclass can override it instead of copying the view.
 - Right-to-left emails. With the theme key `direction` set to `rtl`, the header and the column slots (`two-column`, `three-column`, `asymmetric-columns`, `gallery`) align and order right-to-left. `ltr` output is byte-identical to before.
 - Theme key `view_in_browser_label` sets the text of the header's "View in browser" link.
-- Dark mode. Theme keys `dark_background_color`, `dark_text_color` and `dark_content_background_color` add a `prefers-color-scheme: dark` block. A key left out adds no override.
+- Dark mode. The optional `dark_background_color` controls the outer background; paired `dark_text_color` and `dark_content_background_color` apply to simple, unstyled body text without a custom background. Other blocks preserve their colors.
 
 ### Removed
 
@@ -18,7 +18,7 @@ All notable changes to `getodden/mail` are recorded here. The format follows [Ke
 
 ### Fixed
 
-- Document and slot `direction` is normalized to exactly `ltr` or `rtl` (anything else becomes `ltr`) before it reaches the layout, so a crafted theme value cannot inject CSS into the `<style>` block.
+- Document and slot `direction` is normalized to exactly `ltr` or `rtl` (anything else becomes `ltr`) before it reaches the layout, so a crafted theme value cannot inject CSS into the `<style>` block. Individual slots honor configured theme direction, and reversed two-column layouts preserve text direction while flipping column order.
 - Editor muted text (`--ome-muted`) is now `#475569`, meeting WCAG 2.2 SC 1.4.3 (4.5:1) on the canvas, line and surface backgrounds.
 
 ## [3.0.0] - 2026-11-04

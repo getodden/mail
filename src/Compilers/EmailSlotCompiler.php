@@ -186,12 +186,13 @@ class EmailSlotCompiler
 
         $slot = SlotDataSanitizer::slot(new EmailSlot(type: $slot->type, data: $data, visibility: $slot->visibility));
         $data = $slot->data;
+        $effectiveTheme = SafeColor::theme(array_merge($this->defaultConfig, $theme));
 
         return $this->view->make($viewName, [
             'slot' => $slot,
             'data' => $data,
-            'theme' => SafeColor::theme(array_merge($this->defaultConfig, $theme)),
-            'direction' => $this->normalizeDirection($options['direction'] ?? $theme['direction'] ?? null),
+            'theme' => $effectiveTheme,
+            'direction' => $this->normalizeDirection($options['direction'] ?? $effectiveTheme['direction'] ?? null),
         ])->render();
     }
 

@@ -45,8 +45,9 @@ class RtlDarkModeCompileTest extends TestCase
     {
         $html = $this->compile(['direction' => 'rtl']);
 
-        $this->assertStringNotContainsString('dir="ltr"', $html);
-        $this->assertStringNotContainsString('direction: ltr', $html);
+        // Reversed RTL blocks may use LTR for the outer column order, but retain RTL text.
+        $this->assertStringContainsString('class="stack-column" dir="rtl"', $html);
+        $this->assertStringNotContainsString('class="stack-column" dir="ltr"', $html);
         // Two-column: the first column is on the right, the second on the left.
         $this->assertMatchesRegularExpression('/align="right" class="stack-column" dir="rtl"[^>]*>.*?Left.*?align="left" class="stack-column" dir="rtl"[^>]*>.*?Right/s', $html);
         // Three-column, asymmetric and gallery columns float from the start edge.
@@ -61,7 +62,8 @@ class RtlDarkModeCompileTest extends TestCase
     {
         $html = $this->compile(['direction' => 'rtl']);
 
-        $this->assertStringContainsString('width="48%" align="left" class="stack-column" dir="rtl"', $html);
+        preg_match_all('/width="48%" align="(left|right)" class="stack-column" dir="rtl"/', $html, $matches);
+        $this->assertSame(['right', 'left', 'left', 'right'], $matches[1]);
     }
 
     public function test_the_view_in_browser_label_is_a_theme_key(): void
@@ -86,16 +88,16 @@ class RtlDarkModeCompileTest extends TestCase
         ]);
 
         $this->assertStringContainsString('@media (prefers-color-scheme: dark)', $html);
-        $this->assertStringContainsString('body, center { background-color: #0f172a !important; }', $html);
-        $this->assertStringContainsString('.email-container { background-color: #1e293b !important; }', $html);
-        $this->assertStringContainsString('body, p { color: #e2e8f0 !important; }', $html);
+        $this->assertStringContainsString('body, body > center { background-color: #0f172a !important; }', $html);
+        $this->assertStringContainsString('.ome-dark-content { background-color: #1e293b !important; }', $html);
+        $this->assertStringContainsString('.ome-dark-text { color: #e2e8f0 !important; }', $html);
     }
 
-    public function test_a_single_dark_key_only_emits_its_own_rule_and_a_bad_colour_is_dropped(): void
+    public function test_unpaired_dark_text_is_ignored_and_a_bad_colour_is_dropped(): void
     {
         $html = $this->compile(['dark_text_color' => '#e2e8f0']);
 
-        $this->assertStringContainsString('prefers-color-scheme: dark', $html);
+        $this->assertStringNotContainsString('prefers-color-scheme: dark', $html);
         $this->assertStringNotContainsString('.email-container { background-color', $html);
 
         $this->assertStringNotContainsString('prefers-color-scheme: dark', $this->compile(['dark_text_color' => 'red; } body { display:none']));

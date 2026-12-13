@@ -1,9 +1,12 @@
 @php
     $dir = ($direction ?? ($theme['direction'] ?? 'ltr')) === 'rtl' ? 'rtl' : 'ltr';
     $lang = $theme['lang'] ?? 'en';
-    $darkBackground = $theme['dark_background_color'] ?? null;
-    $darkText = $theme['dark_text_color'] ?? null;
-    $darkContentBackground = $theme['dark_content_background_color'] ?? null;
+    $safeDarkColor = static fn (mixed $color): ?string => is_string($color)
+        ? \Odden\MailBuilder\Support\SafeColor::for($color) : null;
+    $darkBackground = $safeDarkColor($theme['dark_background_color'] ?? null);
+    $darkText = $safeDarkColor($theme['dark_text_color'] ?? null);
+    $darkContentBackground = $safeDarkColor($theme['dark_content_background_color'] ?? null);
+    $pairedDarkColors = $darkText !== null && $darkContentBackground !== null;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $lang }}" dir="{{ $dir }}" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -63,16 +66,14 @@
                 display: block !important;
             }
         }
-@if($darkBackground || $darkText || $darkContentBackground)
+@if($darkBackground || $pairedDarkColors)
         @media (prefers-color-scheme: dark) {
             @if($darkBackground)
-            body, center { background-color: {{ $darkBackground }} !important; }
+            body, body > center { background-color: {{ $darkBackground }} !important; }
             @endif
-            @if($darkContentBackground)
-            .email-container { background-color: {{ $darkContentBackground }} !important; }
-            @endif
-            @if($darkText)
-            body, p { color: {{ $darkText }} !important; }
+            @if($pairedDarkColors)
+            .ome-dark-content { background-color: {{ $darkContentBackground }} !important; }
+            .ome-dark-text { color: {{ $darkText }} !important; }
             @endif
         }
 @endif

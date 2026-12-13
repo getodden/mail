@@ -192,7 +192,9 @@ class MailEditorFieldTest extends TestCase
     public function test_the_php_dictionary_matches_the_editors_english_defaults(): void
     {
         $js = file_get_contents(__DIR__.'/../../resources/js/editor/i18n.js');
-        preg_match_all("/^\\s+'(\\w+)': '((?:[^'\\\\]|\\\\.)*)',?$/m", $js, $m);
+        preg_match_all(<<<'REGEX'
+/^\s+'(\w+)': '((?:[^'\\]|\\.)*)',?$/m
+REGEX, $js, $m);
         $fromJs = array_map(stripslashes(...), array_combine($m[1], $m[2]));
 
         $this->assertSame($fromJs, MailEditor::DEFAULT_STRINGS);
