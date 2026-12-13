@@ -2,7 +2,7 @@
 
 All notable changes to `getodden/mail` are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.1.0] - 2026-12-13
 
 ### Added
 
@@ -20,6 +20,14 @@ All notable changes to `getodden/mail` are recorded here. The format follows [Ke
 
 - Document and slot `direction` is normalized to exactly `ltr` or `rtl` (anything else becomes `ltr`) before it reaches the layout, so a crafted theme value cannot inject CSS into the `<style>` block. Individual slots honor configured theme direction, and reversed two-column layouts preserve text direction while flipping column order.
 - Editor muted text (`--ome-muted`) is now `#475569`, meeting WCAG 2.2 SC 1.4.3 (4.5:1) on the canvas, line and surface backgrounds.
+
+### Upgrade notes
+
+- Upgrade with `composer require getodden/mail:^3.1`. Stored document structure is unchanged.
+- Republish editor assets with `php artisan vendor:publish --tag=mail-builder-assets --force`, or `php artisan filament:assets` for Filament.
+- Applications with a published custom MailEditor Blade view should review the updated view to opt into schema and localization hooks.
+- Dark mode is optional and scoped to avoid overriding custom block colors; test email rendering in the clients you support.
+- Thanks to [@gek1980](https://github.com/gek1980) for the original contribution ([#19](https://github.com/getodden/mail/pull/19)), integrated with maintainer corrections in [#21](https://github.com/getodden/mail/pull/21).
 
 ## [3.0.0] - 2026-11-04
 
@@ -137,4 +145,5 @@ Work through this checklist for each application that uses `getodden/mail` 2.x.
 15. **Rerun the tests.** Rerun your own tests for emails that use the `html` slot, `body_text`, conditional blocks, `raw` tags, and the plain-text fallback. In this package's own suite, run `composer test`, `php -d pcre.jit=0 vendor/bin/pest`, `composer analyse`, `composer lint`, and `npm run test:js`.
 16. **Check the PHP 8.3 sanitizer path.** On PHP 8.3, `symfony/html-sanitizer` uses the Masterminds HTML5 parser instead of PHP 8.4's native parser. The package's test suite runs on one PHP version, so test your own sanitized content on the PHP version you deploy.
 
+[3.1.0]: https://github.com/getodden/mail/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/getodden/mail/compare/v2.5.3...v3.0.0
