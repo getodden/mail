@@ -53,6 +53,7 @@ class EmailSlotCompiler
         $interpolate = (bool) ($options['interpolate'] ?? false);
 
         $editorMarkers = (bool) ($options['editor_markers'] ?? false);
+        $direction = $this->normalizeDirection($options['direction'] ?? $theme['direction'] ?? null);
 
         BlockMergeTags::assertValid('subject', $document->subject);
         BlockMergeTags::assertValid('preview_text', $document->previewText);
@@ -64,7 +65,7 @@ class EmailSlotCompiler
                 continue;
             }
 
-            $compiled = $this->compileSlot($slot, $theme, ['fetch_feeds' => $options['fetch_feeds'] ?? true]);
+            $compiled = $this->compileSlot($slot, $theme, ['fetch_feeds' => $options['fetch_feeds'] ?? true, 'direction' => $direction]);
 
             $slotsHtml .= $editorMarkers ? '<div data-odden-slot="'.$index.'">'.$compiled.'</div>' : $compiled;
 
@@ -81,7 +82,7 @@ class EmailSlotCompiler
             'previewText' => $previewText,
             'subject' => $subject,
             'theme' => $theme,
-            'direction' => $options['direction'] ?? ($theme['direction'] ?? 'ltr'),
+            'direction' => $direction,
         ])->render();
 
         if ($interpolate && $context !== null && $this->interpolator !== null) {
@@ -185,12 +186,20 @@ class EmailSlotCompiler
 
         $slot = SlotDataSanitizer::slot(new EmailSlot(type: $slot->type, data: $data, visibility: $slot->visibility));
         $data = $slot->data;
+        $effectiveTheme = SafeColor::theme(array_merge($this->defaultConfig, $theme));
 
         return $this->view->make($viewName, [
             'slot' => $slot,
             'data' => $data,
-            'theme' => SafeColor::theme(array_merge($this->defaultConfig, $theme)),
+            'theme' => $effectiveTheme,
+            'direction' => $this->normalizeDirection($options['direction'] ?? $effectiveTheme['direction'] ?? null),
         ])->render();
+    }
+
+    /** Direction lands in a CSS declaration, so only the exact string 'rtl' is right-to-left. */
+    private function normalizeDirection(mixed $direction): string
+    {
+        return $direction === 'rtl' ? 'rtl' : 'ltr';
     }
 
     /**

@@ -1,6 +1,12 @@
 @php
-    $dir = $direction ?? ($theme['direction'] ?? 'ltr');
+    $dir = ($direction ?? ($theme['direction'] ?? 'ltr')) === 'rtl' ? 'rtl' : 'ltr';
     $lang = $theme['lang'] ?? 'en';
+    $safeDarkColor = static fn (mixed $color): ?string => is_string($color)
+        ? \Odden\MailBuilder\Support\SafeColor::for($color) : null;
+    $darkBackground = $safeDarkColor($theme['dark_background_color'] ?? null);
+    $darkText = $safeDarkColor($theme['dark_text_color'] ?? null);
+    $darkContentBackground = $safeDarkColor($theme['dark_content_background_color'] ?? null);
+    $pairedDarkColors = $darkText !== null && $darkContentBackground !== null;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $lang }}" dir="{{ $dir }}" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -43,7 +49,7 @@
                 display: block !important;
                 width: 100% !important;
                 max-width: 100% !important;
-                direction: ltr !important;
+                direction: {{ $dir }} !important;
                 box-sizing: border-box !important;
                 padding-left: 0 !important;
                 padding-right: 0 !important;
@@ -60,6 +66,17 @@
                 display: block !important;
             }
         }
+@if($darkBackground || $pairedDarkColors)
+        @media (prefers-color-scheme: dark) {
+            @if($darkBackground)
+            body, body > center { background-color: {{ $darkBackground }} !important; }
+            @endif
+            @if($pairedDarkColors)
+            .ome-dark-content { background-color: {{ $darkContentBackground }} !important; }
+            .ome-dark-text { color: {{ $darkText }} !important; }
+            @endif
+        }
+@endif
     </style>
 </head>
 <body dir="{{ $dir }}" style="direction: {{ $dir }}; margin: 0; padding: 24px 0; background-color: {{ $theme['background_color'] ?? '#f8fafc' }}; font-family: {{ $theme['font_family'] ?? "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" }}; color: {{ $theme['text_color'] ?? '#334155' }};">
